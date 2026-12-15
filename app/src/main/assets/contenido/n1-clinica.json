@@ -1,0 +1,91 @@
+{
+ "schema_version": 1,
+ "id": "n1-clinica",
+ "content_version": 1,
+ "idioma_contenido": "es-MX",
+ "nivel": 1,
+ "titulo": "La medicina",
+ "texto": "Tome la medicina.",
+ "frase": [
+  {
+   "texto": "Tome",
+   "clave": "tome",
+   "audio": "palabra_tome"
+  },
+  {
+   "texto": "la",
+   "clave": "la",
+   "audio": "palabra_la"
+  },
+  {
+   "texto": "medicina.",
+   "clave": "medicina",
+   "audio": "palabra_medicina"
+  }
+ ],
+ "palabra": {
+  "clave": "tome",
+  "mayuscula": "Tome",
+  "minuscula": "tome",
+  "audio": "palabra_tome"
+ },
+ "partes": [
+  {
+   "texto": "to",
+   "audio": "silaba_to"
+  },
+  {
+   "texto": "me",
+   "audio": "silaba_me"
+  }
+ ],
+ "parte_nueva": {
+  "texto": "ma",
+  "audio": "silaba_ma"
+ },
+ "palabra_nueva": {
+  "clave": "toma",
+  "texto": "toma",
+  "audio": "palabra_toma"
+ },
+ "elegir": {
+  "correcta": "toma",
+  "opciones": [
+   "tome",
+   "toma",
+   "meto"
+  ]
+ },
+ "sin_hablar": {
+  "correcta": "medicina",
+  "opciones": [
+   "medicina",
+   "cocina",
+   "medida"
+  ]
+ },
+ "evaluable": "medicina",
+ "distractores": [
+  "cocina",
+  "vecina",
+  "oficina",
+  "medida",
+  "mediana"
+ ],
+ "vocabulario_voz": [
+  "tome",
+  "la",
+  "medicina",
+  "toma",
+  "cocina",
+  "vecina",
+  "oficina",
+  "medida",
+  "mediana",
+  "come",
+  "teme",
+  "tose",
+  "tomo",
+  "[unk]"
+ ]
+}

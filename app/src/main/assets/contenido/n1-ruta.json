@@ -1,0 +1,99 @@
+{
+ "schema_version": 1,
+ "id": "n1-ruta",
+ "content_version": 1,
+ "idioma_contenido": "es-MX",
+ "nivel": 1,
+ "voz": "ruta_",
+ "titulo": "La ruta",
+ "texto": "Tome la ruta.",
+ "frase": [
+  {
+   "texto": "Tome",
+   "clave": "tome",
+   "audio": "palabra_tome"
+  },
+  {
+   "texto": "la",
+   "clave": "la",
+   "audio": "palabra_la"
+  },
+  {
+   "texto": "ruta.",
+   "clave": "ruta",
+   "audio": "palabra_ruta"
+  }
+ ],
+ "palabra": {
+  "clave": "ruta",
+  "mayuscula": "Ruta",
+  "minuscula": "ruta",
+  "audio": "palabra_ruta"
+ },
+ "partes": [
+  {
+   "texto": "ru",
+   "audio": "silaba_ru"
+  },
+  {
+   "texto": "ta",
+   "audio": "silaba_ta"
+  }
+ ],
+ "cambia": 0,
+ "parte_nueva": {
+  "texto": "me",
+  "audio": "silaba_me"
+ },
+ "palabra_nueva": {
+  "clave": "meta",
+  "texto": "meta",
+  "audio": "palabra_meta"
+ },
+ "elegir": {
+  "correcta": "meta",
+  "opciones": [
+   "ruta",
+   "meta",
+   "meto"
+  ]
+ },
+ "sin_hablar": {
+  "correcta": "ruta",
+  "opciones": [
+   "ruta",
+   "fruta",
+   "rata"
+  ]
+ },
+ "evaluable": "ruta",
+ "distractores": [
+  "fruta",
+  "rata",
+  "ruda",
+  "gruta",
+  "bota",
+  "rueda",
+  "renta"
+ ],
+ "vocabulario_voz": [
+  "tome",
+  "la",
+  "ruta",
+  "meta",
+  "fruta",
+  "rata",
+  "ruda",
+  "gruta",
+  "bota",
+  "rueda",
+  "renta",
+  "meto",
+  "mata",
+  "come",
+  "teme",
+  "tose",
+  "tomo",
+  "[unk]"
+ ]
+}

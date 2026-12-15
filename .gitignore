@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+# Los audios de ElevenLabs y las fuentes tienen su propia licencia: no van al repositorio público sin revisarlos.
+app/src/main/assets/audio/*.ogg
+# Las grabaciones de la guía (ElevenLabs) tampoco van como datos de prueba.
+app/src/androidTest/assets/*.pcm
