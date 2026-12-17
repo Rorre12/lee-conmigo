@@ -11,9 +11,11 @@ AccessED Hacks asks participants to identify work created during the event and d
 | Dec 12 | **Feasibility probe** (a separate throwaway app, not included here): Vosk speech recognition with a small grammar on a Redmi Note 9S, reading by syllables, timing and memory. Its evaluation code (sentence matching and syllable joining) was later copied into this project. |
 | Dec 13–14 (night) | Design: five visual proposals, two rounds; Eliann chose "the label in the scene" and asked to combine the best of two proposals. 3D renderer and renders. First version of this app with simulated speech recognition. |
 | Dec 14 | Eliann tested every version on his Redmi and directed each change. From his feedback: the first reading screen, the 3D notebook and home scene, the voice prompts. 54 guide recordings. Spoken welcome, pulsing buttons, idle reminder. Microphone-permission practice (his idea). Volume check. **Real Vosk recognition connected.** Lesson 2 ("Tome la ruta") with its own 3D street scene, a free path between lessons, review of words that were hard, the notebook with check marks, a single home button with a speaker per picture, English captions for judges. |
+| Dec 16–17 | **Test with two adults who already read** (aged 26 and 55), with their permission and with made-up practice sentences. The voice check agreed with their reading in 43 of 44 attempts. From what they said and did, version 0.9.2: praise only plays when every word was heard (otherwise "Almost, one word was not heard well"); the first time "Read again" and "Continue" appear, the voice explains each one; repeating a finished lesson plays its instructions again. Four new guide recordings. Fixed a rare crash when the microphone was released before it started. |
 
 ## Next
-- Test with two people (one of them an older adult) and add what we learned here.
+- Test with adults who are learning to read, together with a literacy teacher.
+- A short tour of the main buttons at the start, suggested by the 55-year-old tester.
 - Demo video in English.
 
 The full step-by-step log, with every bug found and fixed, is kept in the author's notes.

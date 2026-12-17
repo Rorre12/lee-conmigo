@@ -89,7 +89,8 @@ class MotorVosk(contexto: Context) : MotorVoz {
 
         private fun soltar() {
             if (escucha === this) escucha = null
-            thread { servicio.cancel(); servicio.shutdown(); rec.close() }
+            // Si se suelta antes de que Vosk arranque su hilo, cancel() truena por dentro (cierre visto el 16 dic 2026): se ignora.
+            thread { runCatching { servicio.cancel() }; runCatching { servicio.shutdown() }; runCatching { rec.close() } }
         }
 
         override fun onPartialResult(h: String?) {

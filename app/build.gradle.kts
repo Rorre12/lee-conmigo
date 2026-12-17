@@ -11,8 +11,8 @@ android {
         applicationId = "com.leeconmigo.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 13
-        versionName = "0.9.1"
+        versionCode = 14
+        versionName = "0.9.2"
         // Teléfonos actuales, teléfonos viejos de 32 bits y el emulador.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

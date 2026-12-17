@@ -84,6 +84,8 @@ class Sesion(
     private var primeraDelRepaso = true
 
     private val yaHablo = mutableSetOf<Pair<String, Pantalla>>()
+    /** "Leer otra vez" y "Seguir" se explican una vez cada que se abre la app. */
+    private var botonesExplicados = false
     private var intentos = 0
     private var turno = 0
     private var vuelta = 0
@@ -125,8 +127,8 @@ class Sesion(
     /** Qué late ahora: lo que la guía va nombrando o, en silencio, lo que sigue por hacer. */
     val llama: Llama? get() = when (val k = guia.sonando.value?.removePrefix(leccion.voz)) {
         null -> pendiente
-        "a_seguir", "a_leer", "e01", "e13", "m07", "a_repasar", "a_comenzar" -> Llama.PRINCIPAL
-        "a_sin_hablar", "r02", "r04" -> Llama.SECUNDARIO
+        "a_seguir", "a_leer", "e01", "e13", "m07", "a_repasar", "a_comenzar", "b02" -> Llama.PRINCIPAL
+        "a_sin_hablar", "r02", "r04", "r11", "b01" -> Llama.SECUNDARIO
         "a_repetir" -> Llama.BOCINA
         "a_casa" -> Llama.CASA
         "a_salir" -> Llama.REGRESAR
@@ -216,7 +218,7 @@ class Sesion(
         leccion = l
         // Lo que costó trabajo en otra lección regresa aquí, una sola palabra, antes de lo nuevo.
         val pendiente = porRepasar.filter { it !in l.palabras }.take(1)
-        if (pendiente.isEmpty()) ir(Pantalla.Paso(1)) else empezarRepaso(pendiente, luegoLeccion = true)
+        if (pendiente.isEmpty()) ir(Pantalla.Paso(1), deNuevo()) else empezarRepaso(pendiente, luegoLeccion = true)
     }
 
     private fun abrir(l: Leccion) {
@@ -251,14 +253,24 @@ class Sesion(
         primeraDelRepaso = false
         when {
             otra != null -> { cola = cola.drop(1); ir(Pantalla.Repaso(otra)) }
-            sigueLeccion -> ir(Pantalla.Paso(1), listOf("p05"))
+            sigueLeccion -> ir(Pantalla.Paso(1), listOf("p05") + deNuevo())
             else -> ir(Pantalla.Elegir, listOf("m06"))
         }
     }
 
     fun verAvances() = ir(Pantalla.Avances)
     fun preguntarBorrar() = ir(Pantalla.Borrar)
-    fun otraVez() = ir(Pantalla.Paso(1))
+    fun otraVez() = ir(Pantalla.Paso(1), deNuevo(terminada = true))
+
+    /**
+     * Repite una lección que ya terminó: se avisa que empieza de nuevo y las instrucciones vuelven a sonar,
+     * porque quien regresa otro día ya no las recuerda (prueba con personas, 16 y 17 dic 2026).
+     */
+    private fun deNuevo(terminada: Boolean = leccion.id in terminadas): List<String> {
+        if (!terminada) return emptyList()
+        yaHablo.removeAll { it.first == leccion.id }
+        return listOf("i11")
+    }
 
     fun seguir() {
         if (cambiando) return // Dos toques seguidos no saltan un paso.
@@ -364,7 +376,9 @@ class Sesion(
 
     private fun responder(vararg claves: String) {
         respuesta = claves.toList()
-        di(*claves)
+        // La primera vez que aparecen "Leer otra vez" y "Seguir", se dice para qué es cada uno, señalándolo.
+        val botones = if (lectura == Lectura.RESULTADO && !botonesExplicados) { botonesExplicados = true; listOf("b01", "b02") } else emptyList()
+        di(claves.toList() + botones)
     }
 
     // ---- Paso 6: armar ----
@@ -491,9 +505,12 @@ class Sesion(
         // "la" no se repasa: es tan corta que casi siempre se oye.
         leccion.frase.forEachIndexed { i, p -> if (r.oidas[i] && p.clave.length > 2) marcar(p.clave, true) }
         if (r.estado == Estado.PARA_PRACTICAR) marcar(leccion.evaluable, false)
+        // "Muy bien" solo si se oyeron todas las palabras: si falta una, la pantalla y la voz dirían cosas distintas.
+        val completa = r.oidas.all { it }
         when {
-            r.porPartes && r.estado == Estado.LOGRADO -> responder("r09", "frase_normal")
-            r.fraseReconocida -> responder("r01")
+            r.porPartes && r.estado == Estado.LOGRADO && completa -> responder("r09", "frase_normal")
+            r.fraseReconocida && completa -> responder("r01")
+            r.estado == Estado.LOGRADO -> responder("r11")
             r.estado == Estado.PARA_PRACTICAR -> responder(if (++intentos == 1) "r02" else "r03")
             else -> responder("r04")
         }

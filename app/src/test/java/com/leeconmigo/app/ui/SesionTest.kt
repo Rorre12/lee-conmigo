@@ -27,6 +27,8 @@ class SesionTest {
         Sesion(listOf(LECCION, RUTA), listOf("titulo", "ruta_titulo", "libreta_titulo", "ruta_i01", "ruta_i01b", "ruta_i05", "ruta_i05b", "ruta_i08", "ruta_r01", "ruta_r05", "ruta_otra_ruta").associateWith { "" }, guia, motor, SinSonido, avance, { permiso }, { solo }, { bajo }, { _, f -> if (alMomento) f() else espera += f }, { it })
     }
 
+    /** Lo que dijo la guía sin la explicación de los botones, que suena tras el primer resultado. */
+    private val sinBotones get() = guia.dicho.filter { it != "b01" && it != "b02" }
     private fun hasta(paso: Int) { s.comenzar(); while (s.pantalla != Pantalla.Paso(paso)) s.seguir(); guia.nuevo() }
     private fun lee(frase: String) { s.microfono(); motor.oye(frase) }
 
@@ -87,11 +89,22 @@ class SesionTest {
     @Test fun noRecuerdaMientrasEscuchaNiOculta() { hasta(7); s.microfono(); s.recordar(); assertTrue(guia.dicho.isEmpty()); s.alFondo(); s.recordar(); assertTrue(guia.dicho.isEmpty()) }
     @Test fun lateLoQueSeNombra() { hasta(6); guia.acaba(); assertEquals(Llama.PAPELITO, s.llama); s.pegar(); guia.acaba(); assertEquals(Llama.PRINCIPAL, s.llama); s.seguir(); guia.sonando.value = "a_oir"; assertEquals(Llama.OIR, s.llama); guia.sonando.value = "a_leer"; assertEquals(Llama.PRINCIPAL, s.llama) }
 
-    @Test fun lecturaBien() { hasta(9); lee("tome la medicina"); assertEquals(Estado.LOGRADO, s.resultado?.estado); assertEquals(listOf(true, true, true), s.resultado?.oidas); assertEquals("r01", guia.dicho.last()) }
-    @Test fun lecturaOtraPalabraDosVeces() { hasta(9); lee("tome la cocina"); assertEquals("r02", guia.dicho.last()); lee("tome la cocina"); assertEquals("r03", guia.dicho.last()); s.seguir(); assertEquals(Pantalla.Paso(10), s.pantalla) }
-    @Test fun lecturaSinOir() { hasta(9); lee(""); assertEquals(Estado.NO_SE_OYO, s.resultado?.estado); assertEquals("r04", guia.dicho.last()) }
-    @Test fun lecturaPorPartes() { hasta(9); lee("to me la me di sí na"); assertTrue(s.resultado!!.porPartes); assertEquals(Estado.LOGRADO, s.resultado?.estado); assertEquals(listOf("r09", "frase_normal"), guia.dicho) }
-    @Test fun siNadieHablaEnElPaso7NoDiceQueLeyo() { hasta(7); lee(""); assertFalse(s.resuelta); assertEquals(listOf("r04"), guia.dicho) }
+    // Prueba con personas, 16 y 17 dic 2026.
+    @Test fun siFaltaUnaPalabraNoDiceMuyBien() { hasta(9); lee("come la medicina"); assertEquals(Estado.LOGRADO, s.resultado?.estado); assertFalse("r01" in guia.dicho); assertEquals("r11", guia.dicho.first()) }
+    @Test fun losBotonesSeExplicanUnaVez() {
+        hasta(9); lee(""); assertEquals(listOf("r04", "b01", "b02"), guia.nuevo())
+        guia.sonando.value = "b01"; assertEquals(Llama.SECUNDARIO, s.llama); guia.sonando.value = "b02"; assertEquals(Llama.PRINCIPAL, s.llama)
+        lee(""); assertEquals(listOf("r04"), guia.nuevo())
+    }
+    @Test fun repetirLaLeccionRepiteLasInstrucciones() { termina(); s.tocarDibujo(0); assertEquals(Pantalla.Paso(1), s.pantalla); assertEquals(listOf("i11", "i01", "a_repetir", "a_seguir"), guia.dicho) }
+    @Test fun otraVezDesdeElCierreRepiteLasInstrucciones() { hasta(10); s.otraVez(); assertEquals(listOf("i11", "i01", "a_repetir", "a_seguir"), guia.dicho) }
+    @Test fun laPrimeraVezNoDiceQueEsOtraVez() { s.comenzar(); assertFalse("i11" in guia.dicho) }
+
+    @Test fun lecturaBien() { hasta(9); lee("tome la medicina"); assertEquals(Estado.LOGRADO, s.resultado?.estado); assertEquals(listOf(true, true, true), s.resultado?.oidas); assertEquals(listOf("r01", "b01", "b02"), guia.dicho) }
+    @Test fun lecturaOtraPalabraDosVeces() { hasta(9); lee("tome la cocina"); assertEquals("r02", sinBotones.last()); lee("tome la cocina"); assertEquals("r03", sinBotones.last()); s.seguir(); assertEquals(Pantalla.Paso(10), s.pantalla) }
+    @Test fun lecturaSinOir() { hasta(9); lee(""); assertEquals(Estado.NO_SE_OYO, s.resultado?.estado); assertEquals("r04", sinBotones.last()) }
+    @Test fun lecturaPorPartes() { hasta(9); lee("to me la me di sí na"); assertTrue(s.resultado!!.porPartes); assertEquals(Estado.LOGRADO, s.resultado?.estado); assertEquals(listOf("r09", "frase_normal", "b01", "b02"), guia.dicho) }
+    @Test fun siNadieHablaEnElPaso7NoDiceQueLeyo() { hasta(7); lee(""); assertFalse(s.resuelta); assertEquals(listOf("r04"), sinBotones) }
     @Test fun esperaAQueCargueLaVoz() { hasta(7); alMomento = false; motor.listo = false; s.microfono(); repeat(5) { corre() }; assertFalse(s.abierto); assertTrue(s.enTurno); motor.listo = true; repeat(3) { corre() }; assertTrue(motor.abierto) }
     @Test fun leaAhoraSoloConElMicrofonoAbierto() { hasta(7); alMomento = false; s.microfono(); assertTrue(s.enTurno); assertFalse(s.abierto); corre(); corre(); assertTrue(s.abierto); assertTrue(motor.abierto) }
     @Test fun repetirBorraElResultado() { hasta(9); lee(""); s.microfono(); assertNull(s.resultado); assertEquals(Lectura.ESCUCHANDO, s.lectura) }
@@ -104,7 +117,7 @@ class SesionTest {
     @Test fun unaLlamadaSueltaElMicrofono() { hasta(9); s.microfono(); guia.perder(); assertFalse(motor.abierto); assertEquals(Lectura.INACTIVA, s.lectura) }
     @Test fun elPaso10NoHablaConLaAppOculta() { hasta(9); alMomento = false; espera.clear(); s.alFondo(); s.seguir(); s.alFondo(); corre(); assertFalse("i10" in guia.dicho) }
     @Test fun siDijoQueNoNoSeInsiste() { permiso = false; hasta(7); s.microfono(); s.permiso(false); assertEquals(Pantalla.Permiso, s.pantalla); assertEquals("e14", guia.dicho.last()); s.permiso(false); s.microfono(); assertEquals(Pantalla.Paso(7), s.pantalla); assertEquals("r08", guia.dicho.last()); s.seguir(); s.seguir(); s.microfono(); assertTrue(s.sinHablar) }
-    @Test fun elPaso7AceptaPorPartesYPideConfianza() { hasta(7); lee("to ma"); assertTrue(s.resuelta); lee("tome"); assertFalse(s.resuelta); assertEquals(listOf("r05", "r06"), guia.dicho) }
+    @Test fun elPaso7AceptaPorPartesYPideConfianza() { hasta(7); lee("to ma"); assertTrue(s.resuelta); lee("tome"); assertFalse(s.resuelta); assertEquals(listOf("r05", "r06"), sinBotones) }
     @Test fun regresarMientrasEscuchaSueltaElMicrofono() { hasta(9); s.microfono(); s.regresar(); assertFalse(motor.abierto); assertEquals(Pantalla.Paso(9), s.pantalla); assertEquals(Lectura.INACTIVA, s.lectura) }
     @Test fun unResultadoAtrasadoSeIgnora() { hasta(9); s.microfono(); s.alFondo(); motor.oye("tome la medicina"); assertNull(s.resultado); assertEquals(Lectura.INACTIVA, s.lectura) }
     @Test fun irseAntesDeQueAbraNoAbre() { hasta(9); alMomento = false; s.microfono(); s.alFondo(); espera.toList().forEach { it() }; assertFalse(motor.abierto) }
@@ -137,7 +150,7 @@ class SesionTest {
         s.verTodo(); s.tocarDibujo(0); assertEquals(Pantalla.Paso(5), s.pantalla); assertEquals(LECCION, s.leccion)
         s.verTodo(); s.tocarDibujo(1); assertEquals(Pantalla.Paso(3), s.pantalla); assertEquals(RUTA, s.leccion)
     }
-    @Test fun cadaLeccionUsaSusAudios() { s.verTodo(); s.tocarDibujo(1); while (s.pantalla != Pantalla.Paso(8)) s.seguir(); assertEquals("ruta_i08", guia.dicho.last()); s.elegir("ruta"); assertEquals("ruta_otra_ruta", guia.dicho.last()); s.elegir("meta"); assertEquals("ruta_r05", guia.dicho.last()); s.seguir(); lee("tome la ruta"); assertEquals("ruta_r01", guia.dicho.last()) }
+    @Test fun cadaLeccionUsaSusAudios() { s.verTodo(); s.tocarDibujo(1); while (s.pantalla != Pantalla.Paso(8)) s.seguir(); assertEquals("ruta_i08", sinBotones.last()); s.elegir("ruta"); assertEquals("ruta_otra_ruta", sinBotones.last()); s.elegir("meta"); assertEquals("ruta_r05", sinBotones.last()); s.seguir(); lee("tome la ruta"); assertEquals("ruta_r01", sinBotones.last()) }
     @Test fun loQueCostoRegresaEnLaSiguienteLeccion() {
         hasta(7); lee("toma"); s.seguir(); s.seguir(); lee("tome la cocina"); s.seguir(); s.seguir()
         assertEquals(setOf("toma", "tome"), s.leidas); guia.nuevo()
@@ -148,7 +161,7 @@ class SesionTest {
     @Test fun siLeyoTodoNoHayRepasoForzado() { hasta(7); lee("toma"); s.seguir(); s.seguir(); lee("tome la medicina"); s.seguir(); s.seguir(); s.tocarDibujo(1); assertEquals(Pantalla.Paso(1), s.pantalla) }
     @Test fun repasoDesdeLaLibreta() {
         termina(); s.tocarDibujo(2); guia.nuevo(); s.repasar(); assertEquals(listOf("m05", "a_leer"), guia.nuevo())
-        lee("toma"); assertEquals(listOf("p04", "palabra_tome"), guia.nuevo()); s.seguir(); assertEquals(listOf("p02", "a_leer"), guia.nuevo())
+        lee("toma"); assertEquals(listOf("p04", "palabra_tome", "b01", "b02"), guia.nuevo()); s.seguir(); assertEquals(listOf("p02", "a_leer"), guia.nuevo())
         lee(""); assertEquals(listOf("r04"), guia.nuevo()); s.seguir(); s.seguir(); assertEquals(Pantalla.Elegir, s.pantalla); assertEquals(listOf("p02", "a_leer", "m06"), guia.dicho)
     }
     @Test fun cambiarLaPrimeraParte() { s.verTodo(); s.tocarDibujo(1); while (s.pantalla != Pantalla.Paso(6)) s.seguir(); guia.nuevo(); s.pegar(); s.pegar(); assertEquals(listOf("silaba_me", "silaba_ru"), guia.dicho) }
